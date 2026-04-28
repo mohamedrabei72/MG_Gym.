@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MG GYM — صناعة الأساطير</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Bebas+Neue&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* =====================================================
+   VARIABLES
+===================================================== */
+:root {
+  --gold:        #C9A84C;
+  --gold-light:  #E8C97A;
+  --gold-dark:   #8B6914;
+  --gold-glow:   rgba(201,168,76,0.35);
+  --gold-subtle: rgba(201,168,76,0.08);
+  --bg:          #050505;
+  --bg2:         #0A0A0A;
+  --bg3:         #0f0f0f;
+  --border:      rgba(201,168,76,0.18);
+  --border-soft: rgba(255,255,255,0.06);
+  --text:        #F0EAD6;
+  --muted:       #7A7060;
+  --card-bg:     #0D0D0D;
+  --radius:      16px;
+  --font-ar:     'Cairo', sans-serif;
+  --font-en:     'Bebas Neue', sans-serif;
+  --font-serif:  'Playfair Display', serif;
+  --trans:       0.4s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-ar);overflow-x:hidden;cursor:default}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+button{font-family:var(--font-ar)}
+
+/* GRAIN */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0.022;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+background-size:150px}
+
+/* CURSOR */
+.cursor-dot{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform 0.1s;mix-blend-mode:difference}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(201,168,76,0.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width 0.3s,height 0.3s,border-color 0.3s;mix-blend-mode:difference}
+body:hover .cursor-ring{border-color:var(--gold)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:linear-gradient(to bottom,var(--gold),var(--gold-dark));border-radius:4px}
+
+/* =====================================================
+   PRELOADER
+===================================================== */
+#preloader{position:fixed;inset:0;background:#000;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity 0.8s ease,visibility 0.8s ease}
+#preloader.hidden{opacity:0;visibility:hidden}
+.pre-logo{font-family:var(--font-en);font-size:64px;letter-spacing:8px;color:#fff;opacity:0;animation:pre-logo-in 0.8s 0.3s forwards}
+.pre-logo span{color:var(--gold);text-shadow:0 0 40px var(--gold-glow)}
+@keyframes pre-logo-in{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+.pre-bar-wrap{width:200px;height:2px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;opacity:0;animation:fadein 0.5s 0.8s forwards}
+.pre-bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold-dark),var(--gold),var(--gold-light));border-radius:2px;animation:pre-load 1.8s 1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes pre-load{to{width:100%}}
+@keyframes fadein{to{opacity:1}}
+.pre-text{font-size:11px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;opacity:0;animation:fadein 0.5s 1s forwards}
+
+/* =====================================================
+   PARTICLES CANVAS
+===================================================== */
+#particles-canvas{position:absolute;inset:0;z-index:1;opacity:0.6}
+
+/* =====================================================
+   NOTIF BAR
+===================================================== */
+.notif-bar{background:linear-gradient(90deg,var(--gold-dark),var(--gold),var(--gold-light),var(--gold),var(--gold-dark));background-size:300% 100%;animation:shimmer-bar 4s ease infinite;text-align:center;padding:10px 20px;font-size:13px;font-weight:700;letter-spacing:1px;color:#000;position:relative;z-index:1001}
+@keyframes shimmer-bar{0%{background-position:0%}50%{background-position:100%}100%{background-position:0%}}
+.notif-bar .countdown{font-family:var(--font-en);font-size:16px;letter-spacing:3px;margin:0 6px}
+
+/* =====================================================
+   HEADER
+===================================================== */
+header{position:sticky;top:0;z-index:1000;background:rgba(5,5,5,0.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 5%;display:flex;align-items:center;justify-content:space-between;height:72px;transition:height var(--trans)}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0.5}
+.logo{font-family:var(--font-en);font-size:30px;letter-spacing:5px;color:#fff;display:flex;align-items:center;gap:4px}
+.logo span{color:var(--gold);text-shadow:0 0 20px var(--gold-glow)}
+.logo-crown{font-size:16px;margin-left:4px;animation:float-crown 3s ease-in-out infinite}
+@keyframes float-crown{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+nav{display:flex;gap:3px;align-items:center}
+nav a{padding:8px 13px;font-size:13px;font-weight:700;color:var(--muted);border-radius:8px;transition:var(--trans);letter-spacing:0.5px;position:relative}
+nav a::after{content:'';position:absolute;bottom:4px;left:50%;right:50%;height:1px;background:var(--gold);transition:var(--trans)}
+nav a:hover{color:var(--gold-light)}
+nav a:hover::after{left:14%;right:14%}
+.nav-cta{background:linear-gradient(135deg,var(--gold-dark),var(--gold)) !important;color:#000 !important;font-weight:900 !important;padding:9px 22px !important;border-radius:8px !important;margin-right:6px;box-shadow:0 0 24px var(--gold-glow)}
+.nav-cta:hover{transform:scale(1.06) !important;box-shadow:0 0 40px var(--gold-glow) !important}
+.nav-cta::after{display:none !important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.hamburger span{display:block;width:26px;height:2px;background:var(--gold);border-radius:2px;transition:var(--trans)}
+.mobile-nav{display:none;flex-direction:column;position:fixed;top:72px;right:0;left:0;background:rgba(5,5,5,0.98);backdrop-filter:blur(24px);padding:16px 5% 28px;border-bottom:1px solid var(--border);z-index:999}
+.mobile-nav a{padding:15px 0;font-size:17px;font-weight:700;color:var(--text);border-bottom:1px solid var(--border-soft);display:block;transition:var(--trans)}
+.mobile-nav a:last-child{border:none;color:var(--gold)}
+.mobile-nav a:hover{color:var(--gold);padding-right:10px}
+
+/* =====================================================
+   HERO
+===================================================== */
+.hero{position:relative;height:100vh;min-height:680px;display:flex;align-items:center;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url('img/gym13.jpg') center/cover no-repeat;transform:scale(1.08);transition:transform 12s ease}
+.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,rgba(5,5,5,0.96) 0%,rgba(5,5,5,0.72) 55%,rgba(5,5,5,0.28) 100%)}
+.hero-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 55%,rgba(201,168,76,0.1) 0%,transparent 60%);z-index:1}
+.hero-content{position:relative;z-index:3;padding:0 8%;max-width:780px;animation:hero-in 1.2s cubic-bezier(.4,0,.2,1) both}
+@keyframes hero-in{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:translateY(0)}}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.35);color:var(--gold-light);padding:7px 18px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:28px;animation:hero-in 1s 0.2s both}
+.hero-tag-dot{width:7px;height:7px;background:var(--gold);border-radius:50%;box-shadow:0 0 8px var(--gold-glow);animation:pulse-gold 1.8s infinite}
+@keyframes pulse-gold{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.7)}}
+.hero h1{font-family:var(--font-en);font-size:clamp(62px,9.5vw,118px);line-height:0.9;letter-spacing:2px;margin-bottom:14px;text-transform:uppercase;animation:hero-in 1s 0.3s both}
+.hero h1 em{display:block;font-style:normal;background:linear-gradient(135deg,var(--gold-light) 0%,var(--gold) 50%,var(--gold-dark) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(201,168,76,0.5));animation:text-shimmer 5s ease infinite;background-size:200% 100%}
+@keyframes text-shimmer{0%,100%{background-position:0%}50%{background-position:100%}}
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.85;margin-bottom:42px;max-width:460px;animation:hero-in 1s 0.4s both}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;animation:hero-in 1s 0.5s both}
+.btn-primary{background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));background-size:200% 100%;color:#000;padding:16px 38px;border-radius:12px;font-weight:900;font-size:15px;border:none;cursor:pointer;transition:var(--trans);box-shadow:0 0 32px var(--gold-glow);letter-spacing:1px;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px}
+.btn-primary::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.25),transparent);opacity:0;transition:var(--trans)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 50px var(--gold-glow);background-position:100% 0}
+.btn-primary:hover::after{opacity:1}
+.btn-outline{background:transparent;color:var(--gold-light);padding:15px 32px;border-radius:12px;font-weight:700;font-size:15px;border:1.5px solid rgba(201,168,76,0.35);cursor:pointer;transition:var(--trans);display:inline-flex;align-items:center;gap:8px}
+.btn-outline:hover{border-color:#25D366;color:#25D366;transform:translateY(-3px);box-shadow:0 8px 28px rgba(37,211,102,0.2)}
+.hero-stats{position:relative;margin-top:44px;z-index:3;display:inline-flex;background:rgba(10,10,10,0.85);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:18px;overflow:hidden;animation:hero-in 1s 0.7s both}
+.hero-stats::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.stat{padding:22px 34px;text-align:center;border-left:1px solid var(--border)}
+.stat:last-child{border:none}
+.stat-num{font-family:var(--font-en);font-size:34px;font-weight:400;line-height:1;letter-spacing:2px;background:linear-gradient(135deg,#fff,var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:1.5px}
+.scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:10px;letter-spacing:4px;animation:bob 2.5s ease-in-out infinite}
+.scroll-hint::after{content:'';width:1px;height:44px;background:linear-gradient(to bottom,var(--gold),transparent)}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(9px)}}
+
+/* =====================================================
+   SECTION HEADERS
+===================================================== */
+.sec-header{text-align:center;margin-bottom:68px}
+.sec-tag{display:inline-block;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:4px;text-transform:uppercase;margin-bottom:14px}
+.sec-title{font-family:var(--font-en);font-size:clamp(38px,5.5vw,62px);font-weight:400;text-transform:uppercase;letter-spacing:3px;line-height:1.05}
+.sec-title span{background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sec-line{width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px auto 0;border-radius:2px}
+
+section{padding:110px 8%}
+section:nth-child(even){background:var(--bg2)}
+
+/* =====================================================
+   COUNTERS
+===================================================== */
+.counter-section{padding:70px 8%;background:linear-gradient(135deg,var(--bg2),var(--bg3));border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.counter-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(201,168,76,0.06) 0%,transparent 70%)}
+.counter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;position:relative}
+.counter-item{text-align:center;padding:20px}
+.counter-num-wrap{display:flex;align-items:flex-start;justify-content:center;line-height:1}
+.counter-num{font-family:var(--font-en);font-size:clamp(52px,7vw,84px);font-weight:400;letter-spacing:3px;background:linear-gradient(135deg,#fff,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block}
+.counter-suffix{font-family:var(--font-en);font-size:40px;color:var(--gold);-webkit-text-fill-color:var(--gold);padding-top:12px}
+.counter-divider{width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto}
+.counter-label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+
+/* =====================================================
+   SERVICES
+===================================================== */
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.service-card{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:var(--radius);padding:42px 32px;position:relative;overflow:hidden;transition:var(--trans);cursor:default}
+.service-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,0.05),transparent);opacity:0;transition:var(--trans)}
+.service-card::after{content:'';position:absolute;top:0;right:0;width:2px;height:0;background:linear-gradient(to bottom,var(--gold),transparent);transition:height 0.5s ease}
+.service-card:hover::after{height:100%}
+.service-card:hover::before{opacity:1}
+.service-card:hover{border-color:var(--border);transform:translateY(-9px);box-shadow:0 28px 70px rgba(0,0,0,0.65),0 0 0 1px rgba(201,168,76,0.12)}
+.service-icon{font-size:44px;margin-bottom:24px;display:block;filter:drop-shadow(0 0 14px rgba(201,168,76,0.3));transition:var(--trans)}
+.service-card:hover .service-icon{transform:scale(1.12) rotate(-6deg)}
+.service-card h3{font-size:19px;font-weight:800;margin-bottom:12px;color:var(--text)}
+.service-card p{font-size:13px;color:var(--muted);line-height:1.85}
+.badge{position:absolute;top:18px;left:18px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#000;font-size:10px;font-weight:900;padding:3px 13px;border-radius:100px;letter-spacing:2px}
+
+/* =====================================================
+   TRANSFORMATIONS
+===================================================== */
+.transform-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px}
+.transform-card{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;transition:var(--trans)}
+.transform-card:hover{transform:translateY(-10px);border-color:var(--border);box-shadow:0 28px 70px rgba(0,0,0,0.7),0 0 0 1px rgba(201,168,76,0.1)}
+.before-after{position:relative;height:240px;overflow:hidden;cursor:ew-resize}
+.ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.ba-img.after{clip-path:inset(0 50% 0 0);transition:clip-path 0.04s linear}
+.ba-divider{position:absolute;top:0;bottom:0;left:50%;width:2px;background:linear-gradient(to bottom,var(--gold-light),var(--gold));z-index:3;cursor:ew-resize;box-shadow:0 0 14px var(--gold-glow);transition:left 0.04s linear}
+.ba-divider::after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#000;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;box-shadow:0 0 18px var(--gold-glow)}
+.ba-labels{position:absolute;bottom:12px;width:100%;display:flex;justify-content:space-between;padding:0 14px;z-index:4;pointer-events:none}
+.ba-labels span{background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:2px}
+.lbl-before{color:var(--muted)}
+.lbl-after{color:var(--gold)}
+.transform-info{padding:20px 22px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-soft)}
+.transform-info h4{font-size:15px;font-weight:800}
+.transform-info span{font-size:12px;color:var(--muted);margin-top:3px;display:block}
+.transform-result{background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);color:var(--gold-light);font-size:11px;font-weight:800;padding:5px 14px;border-radius:100px}
+
+/* =====================================================
+   GALLERY
+===================================================== */
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gallery-grid .g-item:nth-child(1){grid-column:span 2;grid-row:span 2}
+.gallery-grid .g-item:nth-child(6){grid-column:span 2}
+.g-item{position:relative;overflow:hidden;border-radius:12px;cursor:pointer;aspect-ratio:1/1;background:#111;border:1px solid var(--border-soft);transition:var(--trans)}
+.g-item:nth-child(1){aspect-ratio:auto}
+.g-item:nth-child(6){aspect-ratio:2/1}
+.g-item img{width:100%;height:100%;object-fit:cover;transition:transform 0.6s ease}
+.g-item:hover{border-color:var(--border);box-shadow:0 0 0 1px rgba(201,168,76,0.25)}
+.g-item:hover img{transform:scale(1.1)}
+.g-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,0),rgba(0,0,0,0));display:flex;align-items:center;justify-content:center;transition:var(--trans);font-size:28px;opacity:0}
+.g-item:hover .g-overlay{background:linear-gradient(135deg,rgba(201,168,76,0.2),rgba(0,0,0,0.45));opacity:1}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,0.97);z-index:9000;display:none;align-items:center;justify-content:center;padding:20px}
+.lightbox.active{display:flex;animation:lb-in 0.3s ease}
+@keyframes lb-in{from{opacity:0}to{opacity:1}}
+.lightbox img{max-width:90vw;max-height:88vh;border-radius:12px;object-fit:contain;box-shadow:0 0 0 1px var(--border),0 0 80px rgba(0,0,0,0.9)}
+.lb-close{position:absolute;top:24px;left:24px;background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#000;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;cursor:pointer;border:none;transition:var(--trans)}
+.lb-close:hover{transform:scale(1.15) rotate(90deg)}
+
+/* =====================================================
+   SCHEDULE
+===================================================== */
+.schedule-wrap{max-width:680px;margin:0 auto;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative}
+.schedule-wrap::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.schedule-wrap table{width:100%;border-collapse:collapse}
+.schedule-wrap th{background:rgba(201,168,76,0.06);padding:18px 28px;text-align:right;font-size:11px;color:var(--gold);font-weight:800;letter-spacing:3px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.schedule-wrap td{padding:17px 28px;font-size:14px;border-bottom:1px solid var(--border-soft);transition:var(--trans)}
+.schedule-wrap tr:last-child td{border:none}
+.schedule-wrap tr:hover td{background:rgba(201,168,76,0.03)}
+.day-name{font-weight:800;color:var(--text)}
+.time-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);color:var(--gold-light);padding:5px 14px;border-radius:100px;font-size:12px;font-weight:700}
+
+/* =====================================================
+   PRICING
+===================================================== */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;max-width:980px;margin:0 auto}
+.price-card{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:var(--radius);padding:42px 34px;position:relative;transition:var(--trans);text-align:center;overflow:hidden}
+.price-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.3),transparent);transition:var(--trans)}
+.price-card:hover::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.price-card:hover{transform:translateY(-10px);border-color:var(--border);box-shadow:0 28px 70px rgba(0,0,0,0.6)}
+.price-card.popular{background:linear-gradient(160deg,#0D0900,#0A0600);border-color:rgba(201,168,76,0.4);box-shadow:0 0 0 1px rgba(201,168,76,0.2),0 24px 60px rgba(201,168,76,0.12);transform:scale(1.05)}
+.price-card.popular::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.price-card.popular:hover{transform:scale(1.05) translateY(-6px)}
+.popular-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--gold-dark),var(--gold));color:#000;font-size:10px;font-weight:900;padding:5px 20px;border-radius:100px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 18px var(--gold-glow)}
+.price-plan{font-family:var(--font-en);font-size:12px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:22px}
+.price-amount{font-family:var(--font-en);font-size:62px;font-weight:400;line-height:1;margin-bottom:8px;background:linear-gradient(135deg,#fff,var(--gold-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px}
+.price-amount sup{font-size:20px;vertical-align:top;margin-top:12px}
+.price-amount sub{font-size:14px}
+.price-desc{font-size:12px;color:var(--muted);margin-bottom:30px}
+.price-features{margin-bottom:34px}
+.price-features li{font-size:13px;padding:10px 0;border-bottom:1px solid var(--border-soft);color:var(--muted);display:flex;align-items:center;gap:10px}
+.price-features li:last-child{border:none}
+.price-features li::before{content:'✦';color:var(--gold);font-size:10px;flex-shrink:0}
+.price-features li.off{text-decoration:line-through;opacity:0.3}
+.price-features li.off::before{content:'✕';color:#444}
+.price-btn{width:100%;padding:15px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;border:none;transition:var(--trans);letter-spacing:1px;font-family:var(--font-ar)}
+.price-btn-outline{background:transparent;border:1.5px solid rgba(201,168,76,0.3);color:var(--gold-light)}
+.price-btn-outline:hover{border-color:var(--gold);background:rgba(201,168,76,0.08)}
+.price-btn-filled{background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));background-size:200% 100%;color:#000;box-shadow:0 0 28px var(--gold-glow)}
+.price-btn-filled:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 8px 44px var(--gold-glow)}
+
+/* =====================================================
+   FAQ
+===================================================== */
+.faq-wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq-item{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;transition:var(--trans)}
+.faq-item.open{border-color:var(--border)}
+.faq-q{padding:22px 28px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:15px;font-weight:700;color:var(--text);transition:var(--trans);user-select:none}
+.faq-q:hover{color:var(--gold-light)}
+.faq-item.open .faq-q{color:var(--gold-light)}
+.faq-icon{width:28px;height:28px;border-radius:50%;border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:18px;flex-shrink:0;transition:var(--trans)}
+.faq-item.open .faq-icon{transform:rotate(45deg);background:rgba(201,168,76,0.1)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height 0.5s cubic-bezier(.4,0,.2,1),padding 0.4s ease}
+.faq-item.open .faq-a{max-height:300px}
+.faq-a p{padding:0 28px 22px;font-size:14px;color:var(--muted);line-height:1.85}
+
+/* =====================================================
+   TESTIMONIALS
+===================================================== */
+.testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+.testi-card{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:var(--radius);padding:34px;position:relative;transition:var(--trans);overflow:hidden}
+.testi-card::before{content:'"';position:absolute;top:10px;left:22px;font-size:88px;color:var(--gold);opacity:0.07;font-family:var(--font-serif);line-height:1}
+.testi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.3),transparent);opacity:0;transition:var(--trans)}
+.testi-card:hover{transform:translateY(-8px);border-color:var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.5)}
+.testi-card:hover::after{opacity:1}
+.stars{color:var(--gold);font-size:14px;margin-bottom:16px;letter-spacing:3px}
+.testi-text{font-size:14px;line-height:1.9;color:#AAA098;margin-bottom:22px}
+.testi-author{display:flex;align-items:center;gap:14px;border-top:1px solid var(--border-soft);padding-top:18px}
+.testi-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 14px var(--gold-glow)}
+.testi-name{font-size:14px;font-weight:800;color:var(--text)}
+.testi-meta{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* =====================================================
+   CONTACT
+===================================================== */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin:0 auto}
+.contact-box{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:var(--radius);padding:32px 28px;display:flex;align-items:center;gap:20px;transition:var(--trans);text-decoration:none;color:inherit;position:relative;overflow:hidden;cursor:pointer}
+.contact-box::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,0.04),transparent);opacity:0;transition:var(--trans)}
+.contact-box:hover{border-color:var(--border);transform:translateY(-5px);box-shadow:0 18px 50px rgba(0,0,0,0.5)}
+.contact-box:hover::before{opacity:1}
+.contact-icon{width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;transition:var(--trans)}
+.contact-box:hover .contact-icon{transform:scale(1.1) rotate(-5deg)}
+.contact-icon.gold{background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.2)}
+.contact-icon.green{background:rgba(37,211,102,0.12);border:1px solid rgba(37,211,102,0.2)}
+.contact-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:7px}
+.contact-value{font-size:18px;font-weight:800;color:var(--text)}
+.contact-value.green-text{color:#25D366}
+.contact-value.gold-text{color:var(--gold-light)}
+
+/* =====================================================
+   STICKY CTA BAR
+===================================================== */
+.sticky-cta{position:fixed;bottom:0;left:0;right:0;z-index:900;transform:translateY(100%);transition:transform 0.5s cubic-bezier(.4,0,.2,1);background:rgba(5,5,5,0.96);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sticky-cta::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sticky-cta.visible{transform:translateY(0)}
+.sticky-cta-text{font-size:14px;font-weight:700;color:var(--text)}
+.sticky-cta-text span{color:var(--gold)}
+.sticky-cta-btns{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.sticky-cta-close{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px;transition:var(--trans)}
+.sticky-cta-close:hover{color:#fff}
+
+/* =====================================================
+   WHATSAPP WIDGET
+===================================================== */
+.wa-widget{position:fixed;bottom:28px;left:28px;z-index:800;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.wa-popup{background:#1a1a1a;border:1px solid rgba(37,211,102,0.25);border-radius:16px;padding:18px;width:240px;transform-origin:bottom left;transform:scale(0);opacity:0;transition:var(--trans);box-shadow:0 16px 50px rgba(0,0,0,0.7)}
+.wa-popup.open{transform:scale(1);opacity:1}
+.wa-popup-title{font-size:13px;font-weight:800;color:#fff;margin-bottom:4px}
+.wa-popup-sub{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6}
+.wa-popup-btn{display:block;background:linear-gradient(135deg,#128C7E,#25D366);color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;transition:var(--trans);margin-bottom:8px;width:100%;font-family:var(--font-ar)}
+.wa-popup-btn:last-child{margin:0}
+.wa-popup-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(37,211,102,0.3)}
+.wa-float{width:60px;height:60px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 28px rgba(37,211,102,0.45);transition:var(--trans);cursor:pointer;border:none;position:relative}
+.wa-float:hover{transform:scale(1.14) rotate(-8deg);box-shadow:0 8px 40px rgba(37,211,102,0.6)}
+.wa-float::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(37,211,102,0.35);animation:ring-wa 2.5s ease-out infinite}
+@keyframes ring-wa{0%{transform:scale(1);opacity:0.6}100%{transform:scale(1.6);opacity:0}}
+.wa-badge{position:absolute;top:-4px;right:-4px;background:var(--gold);color:#000;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+/* =====================================================
+   FOOTER
+===================================================== */
+footer{background:#000;padding:40px 8%;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);flex-wrap:wrap;gap:18px;position:relative}
+footer::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.footer-logo{font-family:var(--font-en);font-size:24px;letter-spacing:5px;color:#fff}
+.footer-logo span{color:var(--gold);text-shadow:0 0 16px var(--gold-glow)}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-links a{font-size:12px;color:var(--muted);transition:var(--trans);font-weight:600;letter-spacing:0.5px}
+.footer-links a:hover{color:var(--gold)}
+footer p{font-size:12px;color:var(--muted)}
+
+/* =====================================================
+   REVEAL ANIMATIONS
+===================================================== */
+.reveal{opacity:0;transform:translateY(44px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-44px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal-right{opacity:0;transform:translateX(44px);transition:opacity 0.8s ease,transform 0.8s ease}
+.reveal-left.visible,.reveal-right.visible{opacity:1;transform:translateX(0)}
+.delay-1{transition-delay:.1s!important}
+.delay-2{transition-delay:.2s!important}
+.delay-3{transition-delay:.3s!important}
+.delay-4{transition-delay:.4s!important}
+.delay-5{transition-delay:.5s!important}
+
+/* =====================================================
+   REGISTRATION MODAL
+===================================================== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)}
+.modal-overlay.active{display:flex;animation:lb-in 0.3s ease}
+.modal-box{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:100%;max-width:480px;position:relative}
+.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);border-radius:20px 20px 0 0}
+.modal-close{position:absolute;top:16px;left:16px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);color:var(--gold);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:var(--trans)}
+.modal-close:hover{background:var(--gold);color:#000}
+.modal-title{font-family:var(--font-en);font-size:32px;letter-spacing:2px;color:#fff;margin-bottom:6px;text-align:center}
+.modal-title span{background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.modal-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:28px;line-height:1.7}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.form-input,.form-select{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border-soft);border-radius:10px;padding:13px 16px;font-size:14px;color:var(--text);font-family:var(--font-ar);transition:var(--trans);outline:none;appearance:none}
+.form-input:focus,.form-select:focus{border-color:rgba(201,168,76,0.45);background:rgba(201,168,76,0.04);box-shadow:0 0 0 3px rgba(201,168,76,0.08)}
+.form-input::placeholder{color:var(--muted)}
+.form-select option{background:#1a1a1a;color:var(--text)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-submit{width:100%;padding:15px;background:linear-gradient(135deg,var(--gold-dark),var(--gold),var(--gold-light));background-size:200% 100%;color:#000;border:none;border-radius:12px;font-size:15px;font-weight:900;cursor:pointer;transition:var(--trans);font-family:var(--font-ar);letter-spacing:1px;margin-top:6px;box-shadow:0 0 28px var(--gold-glow)}
+.form-submit:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 8px 44px var(--gold-glow)}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+@media(max-width:1024px){
+  .counter-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  nav{display:none}
+  .hamburger{display:flex}
+  .hero-stats{display:none}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .gallery-grid .g-item:nth-child(1),.gallery-grid .g-item:nth-child(6){grid-column:span 1;aspect-ratio:1/1}
+  .contact-grid{grid-template-columns:1fr}
+  .price-card.popular{transform:none}
+  .sticky-cta{flex-direction:column;text-align:center;gap:12px}
+  .form-row{grid-template-columns:1fr}
+  .cursor-dot,.cursor-ring{display:none}
+}
+@media(max-width:600px){
+  section{padding:72px 5%}
+  header{padding:0 5%}
+  footer{flex-direction:column;text-align:center}
+  .gallery-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .hero-btns{flex-direction:column}
+  .btn-primary,.btn-outline{width:100%;justify-content:center;text-align:center}
+  .pricing-grid{grid-template-columns:1fr}
+  .counter-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+  .hero h1{font-size:clamp(54px,16vw,82px)}
+  .modal-box{padding:28px 20px}
+  .footer-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="pre-logo">MG<span>GYM</span></div>
+  <div class="pre-bar-wrap"><div class="pre-bar"></div></div>
+  <div class="pre-text">صناعة الأساطير</div>
+</div>
+
+<!-- NOTIFICATION BAR -->
+<div class="notif-bar">
+  ✦ عرض لفترة محدودة — اشترك الشهر ده واحصل على <strong>جلسة تغذية مجانية</strong> — ينتهي خلال:
+  <span class="countdown" id="countdown">00:00:00</span> ✦
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader">
+  <a href="#home" class="logo">MG<span>GYM</span><span class="logo-crown">👑</span></a>
+  <nav>
+    <a href="#services">الخدمات</a>
+    <a href="#transform">التحول</a>
+    <a href="#gallery">الجاليري</a>
+    <a href="#pricing">الاشتراكات</a>
+    <a href="#faq">الأسئلة</a>
+    <a href="#contact" class="nav-cta" onclick="openModal()">سجّل الآن</a>
+  </nav>
+  <div class="hamburger" id="menuBtn" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#services"   onclick="toggleMenu()">الخدمات</a>
+  <a href="#transform"  onclick="toggleMenu()">قصص التحول</a>
+  <a href="#gallery"    onclick="toggleMenu()">الجاليري</a>
+  <a href="#pricing"    onclick="toggleMenu()">الاشتراكات</a>
+  <a href="#faq"        onclick="toggleMenu()">الأسئلة الشائعة</a>
+  <a href="#contact"    onclick="toggleMenu()">تواصل معنا ✦</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <canvas id="particles-canvas"></canvas>
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><span class="hero-tag-dot"></span> MG GYM — صناعة الأساطير</div>
+    <h1>حوّل<br><em>جسمك</em><br>الآن</h1>
+    <p class="hero-sub">مدربون محترفون، أجهزة حديثة، نتائج حقيقية. ابدأ رحلتك نحو الجسم اللي دايماً حلمت بيه.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openModal()">💪 انضم دلوقتي</button>
+      <a href="https://wa.me/201120758092" target="_blank" class="btn-outline">💬 واتساب</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">500+</div><div class="stat-label">عضو نشط</div></div>
+      <div class="stat"><div class="stat-num">8+</div><div class="stat-label">سنوات خبرة</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">نتائج حقيقية</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- COUNTERS -->
+<div class="counter-section" id="counterSection">
+  <div class="counter-grid">
+    <div class="counter-item reveal delay-1">
+      <div class="counter-num-wrap"><span class="counter-num" data-target="500">0</span><span class="counter-suffix">+</span></div>
+      <div class="counter-divider"></div>
+      <div class="counter-label">عضو نشط</div>
+    </div>
+    <div class="counter-item reveal delay-2">
+      <div class="counter-num-wrap"><span class="counter-num" data-target="8">0</span><span class="counter-suffix">+</span></div>
+      <div class="counter-divider"></div>
+      <div class="counter-label">سنوات خبرة</div>
+    </div>
+    <div class="counter-item reveal delay-3">
+      <div class="counter-num-wrap"><span class="counter-num" data-target="1">0</span><span class="counter-suffix">+</span></div>
+      <div class="counter-divider"></div>
+      <div class="counter-label">مدربون محترفون</div>
+    </div>
+    <div class="counter-item reveal delay-4">
+      <div class="counter-num-wrap"><span class="counter-num" data-target="98">0</span><span class="counter-suffix">%</span></div>
+      <div class="counter-divider"></div>
+      <div class="counter-label">رضا العملاء</div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ خدماتنا</div>
+    <h2 class="sec-title">كل اللي <span>تحتاجه</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal delay-1">
+      <span class="service-icon">🏋️</span>
+      <h3>تمارين الحديد</h3>
+      <p>برامج تدريب متكاملة لبناء العضلات وزيادة القوة مع أحدث الأجهزة.</p>
+    </div>
+    <div class="service-card reveal delay-2">
+      <span class="service-icon">🏃</span>
+      <h3>كارديو وتحمل</h3>
+      <p>أجهزة تريدميل وبايك ودراجات هوائية لحرق الدهون وتحسين اللياقة.</p>
+    </div>
+    <div class="service-card reveal delay-3">
+      <div class="badge">NEW</div>
+      <span class="service-icon">🥗</span>
+      <h3>خطط التغذية</h3>
+      <p>نظام غذائي مخصص لكل عضو بناءً على هدفه وجسمه مع متابعة أسبوعية.</p>
+    </div>
+    <div class="service-card reveal delay-4">
+      <span class="service-icon">👤</span>
+      <h3>تدريب شخصي</h3>
+      <p>مدرب خاص بيك بالكامل، يصمم برنامجك ويتابع تقدمك يومياً.</p>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- TRANSFORMATIONS -->
+<section id="transform">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ قصص حقيقية</div>
+    <h2 class="sec-title">قبل <span>وبعد</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="transform-grid" id="transformGrid"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ صور الجيم</div>
+    <h2 class="sec-title">شوف <span>الجيم</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+  <img id="lbImg" src="" alt="">
+</div>
+
+<!-- SCHEDULE -->
+<section id="schedule">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ أوقات العمل</div>
+    <h2 class="sec-title">مواعيد <span>الجيم</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="schedule-wrap reveal">
+    <table>
+      <tr><th>اليوم</th><th>المواعيد</th></tr>
+      <tr><td class="day-name">السبت</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+      <tr><td class="day-name">الأحد</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+      <tr><td class="day-name">الاثنين</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+      <tr><td class="day-name">الثلاثاء</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+      <tr><td class="day-name">الأربعاء</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+      <tr><td class="day-name">الخميس</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+      <tr><td class="day-name">الجمعة</td><td><span class="time-badge">🕐 1 مساءً — 1 صباحاً</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ الأسعار</div>
+    <h2 class="sec-title">اختار <span>اشتراكك</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card reveal delay-1">
+      <div class="price-plan">شهري</div>
+      <div class="price-amount"><sup>EGP</sup>250<sub>/شهر</sub></div>
+      <p class="price-desc">مثالي للبداية والتجربة</p>
+      <ul class="price-features">
+        <li>دخول غير محدود للجيم</li>
+        <li>خطة تدريب مجانية</li>
+        <li>خزنة شخصية</li>
+        <li class="off">تدريب شخصي</li>
+        <li class="off">خطة تغذية</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="openModal('شهري - 250 EGP')">اشترك الآن</button>
+    </div>
+    <div class="price-card popular reveal delay-2">
+      <div class="popular-badge">✦ الأكثر شعبية</div>
+      <div class="price-plan">3 شهور</div>
+      <div class="price-amount"><sup>EGP</sup>650<sub>/ربع</sub></div>
+      <p class="price-desc">وفّر 100 جنيه عن الشهري</p>
+      <ul class="price-features">
+        <li>دخول غير محدود للجيم</li>
+        <li>خطة تدريب مجانية</li>
+        <li>خزنة شخصية</li>
+        <li>جلسة تغذية مجانية</li>
+        <li class="off">تدريب شخصي</li>
+      </ul>
+      <button class="price-btn price-btn-filled" onclick="openModal('3 شهور - 650 EGP')">اشترك الآن</button>
+    </div>
+    <div class="price-card reveal delay-3">
+      <div class="price-plan">سنوي</div>
+      <div class="price-amount"><sup>EGP</sup>2500<sub>/سنة</sub></div>
+      <p class="price-desc">أفضل قيمة — وفّر 500 جنيه</p>
+      <ul class="price-features">
+        <li>دخول غير محدود للجيم</li>
+        <li>خطة تدريب مجانية</li>
+        <li>خزنة شخصية</li>
+        <li>خطة تغذية كاملة</li>
+        <li>جلسة تدريب شخصي شهرياً</li>
+      </ul>
+      <button class="price-btn price-btn-outline" onclick="openModal('سنوي - 2500 EGP')">اشترك الآن</button>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ أسئلة شائعة</div>
+    <h2 class="sec-title">عندك <span>سؤال؟</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="faq-wrap" id="faqWrap"></div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ آراء العملاء</div>
+    <h2 class="sec-title">بيقولوا <span>إيه؟</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="testimonials-grid" id="testiGrid"></div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sec-header reveal">
+    <div class="sec-tag">✦ تواصل معنا</div>
+    <h2 class="sec-title">احنا <span>هنا</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="contact-grid">
+    <a href="tel:+201120758092" class="contact-box reveal delay-1">
+      <div class="contact-icon gold">📞</div>
+      <div><div class="contact-label">اتصل بنا</div><div class="contact-value gold-text">01120758092</div></div>
+    </a>
+    <a href="https://wa.me/201120758092" target="_blank" class="contact-box reveal delay-2">
+      <div class="contact-icon green">💬</div>
+      <div><div class="contact-label">واتساب</div><div class="contact-value green-text">01120758092</div></div>
+    </a>
+    <div class="contact-box reveal delay-3" style="cursor:default;">
+      <div class="contact-icon gold">📍</div>
+      <div><div class="contact-label">العنوان</div><div class="contact-value" style="font-size:15px">كفر عمار — العياط</div></div>
+    </div>
+    <div class="contact-box reveal delay-4" style="cursor:default;">
+      <div class="contact-icon green">🕗</div>
+      <div><div class="contact-label">أوقات العمل</div><div class="contact-value" style="font-size:13px">🕐 1 مساءً — 1 صباحاً (كل أيام الأسبوع)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MG<span>GYM</span></div>
+  <div class="footer-links">
+    <a href="#services">الخدمات</a>
+    <a href="#pricing">الاشتراكات</a>
+    <a href="#faq">الأسئلة</a>
+    <a href="#contact">تواصل</a>
+  </div>
+  <p>© 2026 MG Gym — صناعة الأساطير</p>
+  <p style="font-size:11px;color:#2a2a2a">By (Mohamed Rabei)</p>
+</footer>
+
+<!-- STICKY CTA -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="sticky-cta-text">🔥 <span>العرض بينتهي قريباً</span> — اشترك دلوقتي واحصل على جلسة تغذية مجانية!</div>
+  <div class="sticky-cta-btns">
+    <button class="btn-primary" style="padding:11px 24px;font-size:13px" onclick="openModal()">سجّل الآن</button>
+    <button class="sticky-cta-close" onclick="dismissStickyCta()">✕</button>
+  </div>
+</div>
+
+<!-- WHATSAPP WIDGET -->
+<div class="wa-widget">
+  <div class="wa-popup" id="waPopup">
+    <div class="wa-popup-title">💬 تكلم معنا!</div>
+    <div class="wa-popup-sub">إيه اللي تحب تعرفه؟ اختار واحنا هنرد عليك فوراً 🔥</div>
+    <a href="https://wa.me/201120758092?text=عايز+أعرف+عن+الاشتراكات" target="_blank"><button class="wa-popup-btn">💰 الاشتراكات والأسعار</button></a>
+    <a href="https://wa.me/201120758092?text=عايز+أعرف+عن+برامج+التدريب" target="_blank"><button class="wa-popup-btn">🏋️ برامج التدريب</button></a>
+    <a href="https://wa.me/201120758092?text=عايز+أعرف+عن+خطط+التغذية" target="_blank"><button class="wa-popup-btn">🥗 خطط التغذية</button></a>
+  </div>
+  <button class="wa-float" onclick="toggleWaPopup()" aria-label="واتساب">
+    💬
+    <span class="wa-badge">3</span>
+  </button>
+</div>
+
+<!-- REGISTRATION MODAL -->
+<div class="modal-overlay" id="regModal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">سجّل <span>الآن</span></div>
+    <p class="modal-sub">إملي بياناتك وهنتواصل معاك في أقرب وقت ✦</p>
+    <div class="form-group">
+      <label class="form-label">الاسم الكامل</label>
+      <input class="form-input" type="text" id="regName" placeholder="اسمك هنا..." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">رقم الموبايل</label>
+        <input class="form-input" type="tel" id="regPhone" placeholder="01xxxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">الاشتراك</label>
+        <select class="form-select" id="regPlan">
+          <option value="">اختار...</option>
+          <option value="شهري - 250 EGP">شهري — 250 EGP</option>
+          <option value="3 شهور - 650 EGP">3 شهور — 650 EGP</option>
+          <option value="سنوي - 2500 EGP">سنوي — 2500 EGP</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">هدفك</label>
+      <select class="form-select" id="regGoal">
+        <option value="">اختار هدفك...</option>
+        <option value="بناء عضلات">💪 بناء عضلات</option>
+        <option value="خسارة وزن">🔥 خسارة وزن</option>
+        <option value="تحسين لياقة">🏃 تحسين لياقة</option>
+        <option value="تغذية وصحة">🥗 تغذية وصحة</option>
+      </select>
+    </div>
+    <button class="form-submit" onclick="submitForm()">🚀 أبعت الطلب على واتساب</button>
+  </div>
+</div>
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+<script>
+/* ---- DATA ---- */
+const transformations = [
+  { name:'احمد طارق',        duration:'2 شهور',  result:'-10 كيلو',     before:'img/gym9.jpg',  after:'img/gym8.jpg'  },
+  { name:'Eng Mohamed Rabei', duration:'سنة',     result:'+12 كيلو عضل', before:'img/gym6.jpg',  after:'img/gym5.jpg'  },
+  { name:'Cap Mohamed Galal', duration:'سنة ونص', result:'14 كيلو عضل',  before:'img/gym7.jpg',  after:'img/gym10.jpg' },
+  { name:'Dr Yousef Essam',   duration:'6 شهور',  result:'8 كيلو عضل',   before:'img/gym12.jpg', after:'img/gym11.jpg' }
+];
+
+const galleryImgs = ['img/gym13.jpg','img/gym2.jpg','img/gym3.jpg','img/gym4.jpg'];
+
+const faqs = [
+  { q:'إيه الفرق بين الاشتراك الشهري والربعي؟',    a:'الاشتراك الربعي (3 شهور) بيوفرلك 100 جنيه عن الشهري وبيجيب معاه جلسة تغذية مجانية. الشهري مثالي للتجربة الأولى.' },
+  { q:'هل في برامج للمبتدئين؟',                     a:'طبعاً! عندنا برامج مخصصة للمبتدئين من أول يوم. المدرب هيعملك خطة تناسب مستواك وهدفك بالكامل وبيتابعك خطوة بخطوة.' },
+  { q:'هل ممكن أغير وقت التمرين؟',                  a:'الجيم مفتوح كل أيام الأسبوع من 1 مساءً لـ 1 صباحاً. تقدر تيجي في أي وقت يناسبك خلال الساعات دي بدون حجز مسبق.' },
+  { q:'هل في خطط تغذية مع الاشتراك؟',               a:'خطة التغذية متوفرة في الاشتراك الربعي والسنوي. في الشهري تقدر تضيفها بسعر مخصص. كل خطة بتتعمل حسب جسمك وهدفك.' },
+  { q:'إيه طريقة الاشتراك؟',                        a:'تقدر تسجل من خلال الفورم في الموقع أو تبعت رسالة على واتساب وهنرد عليك فوراً ونحدد أول يوم تيجي فيه.' },
+];
+
+const testimonials = [
+  { name:'محمد سامي', role:'عضو منذ 5 شهور', stars:5, text:'أحسن جيم في العياط بجد. المدربين محترفين جداً والأجهزة حديثة. خسيت 15 كيلو في 4 شهور بس!' },
+  { name:'أحمد كريم', role:'عضو منذ 3 شهور', stars:5, text:'تجربة رائعة من أول يوم. الجو حماسي ومحفز. خطة التغذية اللي اتعملتلي غيّرت حياتي.' },
+  { name:'عمر طارق',  role:'عضو منذ 4 شهور', stars:5, text:'المدرب الشخصي بيتابعك بجدية وبيعدل البرنامج حسب تقدمك. نتائج حقيقية في وقت قصير.' },
+];
+
+/* ---- PRELOADER ---- */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('preloader').classList.add('hidden');
+  }, 2400);
+});
+
+/* ---- PARTICLES ---- */
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width  = canvas.parentElement.offsetWidth;
+  canvas.height = canvas.parentElement.offsetHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x    = Math.random() * canvas.width;
+    this.y    = Math.random() * canvas.height;
+    this.size = Math.random() * 1.8 + 0.4;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.opacity = Math.random() * 0.5 + 0.1;
+    this.color = Math.random() > 0.5 ? 'rgba(201,168,76,' : 'rgba(232,201,122,';
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if(this.x<0||this.x>canvas.width||this.y<0||this.y>canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+    ctx.fillStyle = this.color + this.opacity + ')';
+    ctx.fill();
+  }
+}
+
+for(let i=0;i<80;i++) particles.push(new Particle());
+
+function animParticles() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  // connect close particles
+  particles.forEach((p,i) => {
+    particles.slice(i+1).forEach(p2 => {
+      const d = Math.hypot(p.x-p2.x, p.y-p2.y);
+      if(d < 90) {
+        ctx.beginPath();
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(p2.x,p2.y);
+        ctx.strokeStyle = `rgba(201,168,76,${0.06*(1-d/90)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+/* ---- CUSTOM CURSOR ---- */
+const dot  = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px'; });
+(function animCursor() {
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animCursor);
+})();
+document.querySelectorAll('a,button,.g-item,.service-card,.price-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width='56px'; ring.style.height='56px'; ring.style.borderColor='var(--gold)'; });
+  el.addEventListener('mouseleave', () => { ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(201,168,76,0.5)'; });
+});
+
+/* ---- COUNTDOWN TIMER ---- */
+function updateCountdown() {
+  const now = new Date();
+  const end = new Date(now);
+  end.setHours(23,59,59,999);
+  const diff = end - now;
+  const h = String(Math.floor(diff/3600000)).padStart(2,'0');
+  const m = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+  const s = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+  const el = document.getElementById('countdown');
+  if(el) el.textContent = `${h}:${m}:${s}`;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+/* ---- RENDER TRANSFORMATIONS ---- */
+const tGrid = document.getElementById('transformGrid');
+transformations.forEach((t,i) => {
+  const div = document.createElement('div');
+  div.className = `transform-card reveal delay-${i+1}`;
+  div.innerHTML = `
+    <div class="before-after">
+      <img class="ba-img before" src="${t.before}" alt="قبل">
+      <img class="ba-img after"  src="${t.after}"  alt="بعد">
+      <div class="ba-divider"></div>
+      <div class="ba-labels"><span class="lbl-after">بعد ✦</span><span class="lbl-before">قبل</span></div>
+    </div>
+    <div class="transform-info">
+      <div><h4>${t.name}</h4><span>${t.duration}</span></div>
+      <span class="transform-result">${t.result}</span>
+    </div>`;
+  tGrid.appendChild(div);
+});
+
+/* ---- BEFORE/AFTER SLIDER ---- */
+document.querySelectorAll('.before-after').forEach(el => {
+  const after   = el.querySelector('.after');
+  const divider = el.querySelector('.ba-divider');
+  let dragging  = false;
+  const setPos  = x => {
+    const rect = el.getBoundingClientRect();
+    let pct = ((x-rect.left)/rect.width)*100;
+    pct = Math.max(5,Math.min(95,pct));
+    after.style.clipPath = `inset(0 ${100-pct}% 0 0)`;
+    divider.style.left   = pct+'%';
+  };
+  after.style.clipPath = 'inset(0 50% 0 0)';
+  el.addEventListener('mousedown',  e=>{ dragging=true; setPos(e.clientX); });
+  el.addEventListener('touchstart', e=>{ dragging=true; setPos(e.touches[0].clientX); },{passive:true});
+  window.addEventListener('mousemove',  e=>{ if(dragging) setPos(e.clientX); });
+  window.addEventListener('touchmove',  e=>{ if(dragging) setPos(e.touches[0].clientX); },{passive:true});
+  window.addEventListener('mouseup',  ()=>dragging=false);
+  window.addEventListener('touchend', ()=>dragging=false);
+});
+
+/* ---- GALLERY ---- */
+const gGrid = document.getElementById('galleryGrid');
+galleryImgs.forEach((src,i) => {
+  const div = document.createElement('div');
+  div.className = `g-item reveal delay-${(i%4)+1}`;
+  div.innerHTML = `<img src="${src}" alt="صورة الجيم" loading="lazy"><div class="g-overlay">🔍</div>`;
+  div.addEventListener('click', ()=>openLightbox(src));
+  gGrid.appendChild(div);
+});
+
+function openLightbox(src){ document.getElementById('lbImg').src=src; document.getElementById('lightbox').classList.add('active'); document.body.style.overflow='hidden'; }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('active'); document.body.style.overflow=''; }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeLightbox(); closeModal(); } });
+
+/* ---- FAQ ---- */
+const faqWrap = document.getElementById('faqWrap');
+faqs.forEach((f,i) => {
+  const div = document.createElement('div');
+  div.className = 'faq-item reveal delay-'+((i%3)+1);
+  div.innerHTML = `<div class="faq-q" onclick="toggleFaq(this)"><span>${f.q}</span><div class="faq-icon">+</div></div><div class="faq-a"><p>${f.a}</p></div>`;
+  faqWrap.appendChild(div);
+});
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(x=>x.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+
+/* ---- TESTIMONIALS ---- */
+const tgGrid = document.getElementById('testiGrid');
+testimonials.forEach((t,i) => {
+  const div = document.createElement('div');
+  div.className = `testi-card reveal delay-${i+1}`;
+ div.innerHTML = `
+  <div class="stars">${'⭐'.repeat(t.stars)}</div>
+  <p class="testi-text">${t.text}</p>
+  <div class="testi-author">
+    <div>
+      <div class="testi-name">${t.name}</div>
+      <div class="testi-meta">${t.role}</div>
+    </div>
+  </div>`;
+  tgGrid.appendChild(div);
+});
+
+/* ---- SCROLL REVEAL ---- */
+const revealEls = document.querySelectorAll('.reveal,.reveal-left,.reveal-right');
+const observer  = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{ threshold:0.1,rootMargin:'0px 0px -40px 0px' });
+revealEls.forEach(el=>observer.observe(el));
+
+/* ---- COUNTERS ---- */
+function animateCounter(el) {
+  const target=+el.dataset.target;
+  const dur=2200; const step=16;
+  const inc=target/(dur/step);
+  let cur=0;
+  const t=setInterval(()=>{ cur+=inc; if(cur>=target){cur=target;clearInterval(t);} el.textContent=Math.floor(cur); },step);
+}
+const counterObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.querySelectorAll('.counter-num').forEach(animateCounter); counterObs.unobserve(e.target); } });
+},{ threshold:0.4 });
+counterObs.observe(document.getElementById('counterSection'));
+
+/* ---- HERO PARALLAX ---- */
+window.addEventListener('scroll',()=>{
+  const bg=document.getElementById('heroBg');
+  if(bg) bg.style.transform=`scale(1.08) translateY(${window.scrollY*0.18}px)`;
+});
+
+/* ---- HEADER SHRINK ---- */
+window.addEventListener('scroll',()=>{
+  document.getElementById('mainHeader').style.height=window.scrollY>60?'58px':'72px';
+});
+
+/* ---- STICKY CTA ---- */
+let ctaDismissed = false;
+window.addEventListener('scroll',()=>{
+  if(ctaDismissed) return;
+  const show = window.scrollY > window.innerHeight * 0.6;
+  document.getElementById('stickyCta').classList.toggle('visible',show);
+});
+function dismissStickyCta(){ ctaDismissed=true; document.getElementById('stickyCta').classList.remove('visible'); }
+
+/* ---- MOBILE MENU ---- */
+let menuOpen=false;
+function toggleMenu(){
+  menuOpen=!menuOpen;
+  document.getElementById('mobileNav').style.display=menuOpen?'flex':'none';
+  const spans=document.querySelectorAll('.hamburger span');
+  if(menuOpen){ spans[0].style.transform='rotate(45deg) translate(5px,5px)'; spans[1].style.opacity='0'; spans[2].style.transform='rotate(-45deg) translate(5px,-5px)'; }
+  else spans.forEach(s=>{ s.style.transform=''; s.style.opacity='1'; });
+}
+
+/* ---- WHATSAPP WIDGET ---- */
+let waOpen=false;
+function toggleWaPopup(){
+  waOpen=!waOpen;
+  document.getElementById('waPopup').classList.toggle('open',waOpen);
+}
+
+/* ---- REGISTRATION MODAL ---- */
+function openModal(plan=''){
+  document.getElementById('regModal').classList.add('active');
+  document.body.style.overflow='hidden';
+  if(plan){ const sel=document.getElementById('regPlan'); for(let o of sel.options){ if(o.value===plan){sel.value=plan;break;} } }
+}
+function closeModal(){ document.getElementById('regModal').classList.remove('active'); document.body.style.overflow=''; }
+function closeModalOutside(e){ if(e.target===document.getElementById('regModal')) closeModal(); }
+
+function submitForm(){
+  const name  = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const plan  = document.getElementById('regPlan').value;
+  const goal  = document.getElementById('regGoal').value;
+  if(!name||!phone){ alert('من فضلك إملي الاسم ورقم الموبايل ✦'); return; }
+  const msg = encodeURIComponent(`مرحباً MG GYM 👋\nاسمي: ${name}\nموبايل: ${phone}\nالاشتراك: ${plan||'لم يُحدد'}\nهدفي: ${goal||'لم يُحدد'}\nعايز أتسجل دلوقتي 💪`);
+  window.open(`https://wa.me/201120758092?text=${msg}`,'_blank');
+  closeModal();
+}
+</script>
+</body>
+</html>
